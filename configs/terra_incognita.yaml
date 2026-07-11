@@ -1,0 +1,19 @@
+base_config: base.yaml
+dataset:
+  name: TerraIncognita
+  data_argument: terra_incognita
+  data_root_argument: /data/DataSets
+  number_of_classes: 10
+  source_validation_ratio: 0.20
+  target_index_map:
+    0: location_46
+    1: location_43
+    2: location_38
+    3: location_100
+training_profiles:
+  single_gpu:
+    processes: 1
+    batch_size_per_process: 64
+    global_batch_size: 64
+    effective_learning_rate: 6.25e-5
+  seeds: [0, 1, 2]

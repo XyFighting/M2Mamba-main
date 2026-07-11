@@ -1,0 +1,21 @@
+base_config: base.yaml
+dataset:
+  name: DomainNet
+  data_argument: DomainNet
+  data_root_argument: /data/DataSets
+  number_of_classes: 345
+  source_validation_ratio: 0.20
+  target_index_map:
+    0: clipart
+    1: infograph
+    2: painting
+    3: quickdraw
+    4: real
+    5: sketch
+training_profiles:
+  single_gpu:
+    processes: 1
+    batch_size_per_process: 80
+    global_batch_size: 80
+    effective_learning_rate: 7.8125e-5
+  seeds: [0, 1, 2]

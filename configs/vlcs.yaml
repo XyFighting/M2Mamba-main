@@ -1,0 +1,19 @@
+base_config: base.yaml
+dataset:
+  name: VLCS
+  data_argument: VLCS
+  data_root_argument: /data/DataSets
+  number_of_classes: 5
+  source_validation_ratio: 0.30
+  target_index_map:
+    0: CALTECH
+    1: LABELME
+    2: PASCAL
+    3: SUN
+training_profiles:
+  single_gpu:
+    processes: 1
+    batch_size_per_process: 64
+    global_batch_size: 64
+    effective_learning_rate: 6.25e-5
+  seeds: [0, 1, 2]
