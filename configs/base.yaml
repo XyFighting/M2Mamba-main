@@ -1,0 +1,85 @@
+# These YAML files document the settings used by the current command-line
+# training workflow. main_dg.py does not parse YAML files directly.
+project:
+  name: M2Mamba
+  task: domain_generalization
+  evaluation_protocol: leave_one_domain_out
+
+entry_point:
+  script: main_dg.py
+  launcher: torch.distributed.launch
+  use_env: true
+
+paths:
+  data_root: /data/DataSets
+  pretrained_checkpoint: /pretrained_model/vssmtiny_dp01_ckpt_epoch_292.pth
+  output_dir: ./output/vmamba_t
+
+model:
+  name: vmamba_tiny
+  input_size: 224
+  architecture:
+    patch_size: 4
+    depths: [2, 2, 9, 2]
+    dimensions: [96, 192, 384, 768]
+    state_dimension: 16
+    drop_rate: 0.0
+    attention_drop_rate: 0.0
+    drop_path_rate_in_vmamba_tiny: 0.2
+  command_line_drop_path:
+    value: 0.0
+    note: The current VMamba creation branch does not forward this CLI value.
+  dilated_scan:
+    enabled: true
+    step: 2
+    implementation: alternating_token_reordering
+    directional_indices: [2, 3]
+  spectral_norm_constraint:
+    enabled_during_training: true
+    mode: 2
+    maximum_norm: 270.0
+    power_iterations: 5
+
+training:
+  epochs: 50
+  optimizer: adamw
+  optimizer_epsilon: 1.0e-8
+  base_learning_rate: 5.0e-4
+  linear_learning_rate_scaling:
+    enabled: true
+    formula: base_learning_rate * batch_size_per_process * world_size / 512
+  minimum_learning_rate: 1.0e-5
+  warmup_learning_rate: 1.0e-5
+  warmup_epochs: 5
+  scheduler: cosine
+  weight_decay: 1.0e-8
+  num_workers_per_process: 16
+  automatic_mixed_precision: false
+  model_ema:
+    enabled: true
+    decay: 0.99996
+  random_seeds: [0, 1, 2]
+
+augmentation:
+  random_resized_crop_scale: [0.8, 1.0]
+  random_horizontal_flip_probability: 0.5
+  color_jitter: 0.4
+  random_grayscale_flag: 1
+  tile_random_grayscale_probability: 0.1
+  mixup_alpha: 0.8
+  cutmix_alpha: 1.0
+  mixup_probability: 1.0
+  mixup_switch_probability: 0.5
+  mixup_mode: batch
+  label_smoothing: 0.1
+  spatial_aug_flag: 1
+  START_flag: 0
+  START_p: 1.0
+  START_token_probability: 0.75
+  SeqTokenAug_batch_probability: 0.5
+  START_attention_mode: 2
+
+evaluation:
+  checkpoint_selection: highest_source_validation_accuracy
+  checkpoint_filename: best_checkpoint.pth
+  main_result: target_accuracy_at_selected_validation_epoch
