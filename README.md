@@ -72,7 +72,7 @@ python -m torch.distributed.launch \
 --START_attention_mode 2
 ```
 
-### Four-GPU training
+### Multi-GPU training
 
 The following command uses four GPUs with a per-GPU batch size of 16, resulting in the same global batch size of 64:
 
