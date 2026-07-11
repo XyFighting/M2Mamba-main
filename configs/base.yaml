@@ -82,4 +82,3 @@ augmentation:
 evaluation:
   checkpoint_selection: highest_source_validation_accuracy
   checkpoint_filename: best_checkpoint.pth
-  main_result: target_accuracy_at_selected_validation_epoch
